@@ -1,13 +1,13 @@
 {
-  "version": "2.2.4",
-  "build": 277,
-  "acceptedAndroid": 2026112702,
-  "candidateAndroid": 2026112702,
+  "version": "2.2.5",
+  "build": 278,
+  "acceptedAndroid": 2026120601,
+  "candidateAndroid": 2026120601,
   "files": [
     {
       "path": "src/app.tsx",
-      "sha256": "b83932c7a7e82e06aef0b8ef5b44f7051b62af0973e065dfd8ab80e72d1a0924",
-      "normalizedSha256": "b83932c7a7e82e06aef0b8ef5b44f7051b62af0973e065dfd8ab80e72d1a0924"
+      "sha256": "a596f38962e6182d8ca48ec5dfa7977887c54556564b3bd1685b5c68f9d25614",
+      "normalizedSha256": "a596f38962e6182d8ca48ec5dfa7977887c54556564b3bd1685b5c68f9d25614"
     },
     {
       "path": "src/assistantLogic.ts",
@@ -16,8 +16,8 @@
     },
     {
       "path": "src/core.tsx",
-      "sha256": "4bc065e34cbdc45a2486d2c19417dcb7b6fc615adc0542967a9e68fe4581896a",
-      "normalizedSha256": "4bc065e34cbdc45a2486d2c19417dcb7b6fc615adc0542967a9e68fe4581896a"
+      "sha256": "b47c8f81d27aab8048d09c768ab45f487d9724efe33b5a1cda8390a611ea0742",
+      "normalizedSha256": "b47c8f81d27aab8048d09c768ab45f487d9724efe33b5a1cda8390a611ea0742"
     },
     {
       "path": "src/financeCalculations.d.ts",
@@ -36,8 +36,8 @@
     },
     {
       "path": "src/sezioni.tsx",
-      "sha256": "34266a14fe2062ba0a3f68c8dade2bc5871c0130b93f762ceb0c487fd1711ea5",
-      "normalizedSha256": "34266a14fe2062ba0a3f68c8dade2bc5871c0130b93f762ceb0c487fd1711ea5"
+      "sha256": "54fe6592350df4b39b82c675b745dbe7411c9d717b02175b6d144c7b77dab058",
+      "normalizedSha256": "54fe6592350df4b39b82c675b745dbe7411c9d717b02175b6d144c7b77dab058"
     },
     {
       "path": "src/statistiche.tsx",
@@ -46,8 +46,8 @@
     },
     {
       "path": "src/traduzioni.tsx",
-      "sha256": "0eb7378769ee1e9b1c815a47183b81ceebe5474c3fbd48cbe221f0113f66547b",
-      "normalizedSha256": "0eb7378769ee1e9b1c815a47183b81ceebe5474c3fbd48cbe221f0113f66547b"
+      "sha256": "09d54cd262521c8140f4310df0d9463cfd8eeb3c145912397352a6db4f6b6e47",
+      "normalizedSha256": "09d54cd262521c8140f4310df0d9463cfd8eeb3c145912397352a6db4f6b6e47"
     },
     {
       "path": "src/vite-env.d.ts",
@@ -636,8 +636,8 @@
     },
     {
       "path": "src/firebase/shareActivityCommit.ts",
-      "sha256": "adabb1a6bb9492bdc4e3810eb2eaaa8d9bcc4296a396a5124b0d40a623ce368a",
-      "normalizedSha256": "7d09df57376772b5caed8aa6b44a1ebf399d31eb61dd95ea7a3c79ba3e607a4d"
+      "sha256": "5cbff363aac5290171c647f3ecc69610b0697e072d995c6bce2348bd623c04a9",
+      "normalizedSha256": "5cbff363aac5290171c647f3ecc69610b0697e072d995c6bce2348bd623c04a9"
     },
     {
       "path": "src/i18n/appTranslationPatches.ts",
@@ -1091,8 +1091,8 @@
     },
     {
       "path": "src/sections/SharePanel.tsx",
-      "sha256": "74832678cfb333a7f2239a7e8221b3f60d9f8989862080e98aeca6f3d4e6097c",
-      "normalizedSha256": "74832678cfb333a7f2239a7e8221b3f60d9f8989862080e98aeca6f3d4e6097c"
+      "sha256": "5d50ed4155c65dc159fe72fc73d40a77da8412608340521423f8845944341553",
+      "normalizedSha256": "5d50ed4155c65dc159fe72fc73d40a77da8412608340521423f8845944341553"
     },
     {
       "path": "src/sections/ShoppingPanel.tsx",
@@ -1151,8 +1151,8 @@
     },
     {
       "path": "src/settings/SettingsPanel.tsx",
-      "sha256": "94b466bc06bc3cb5b5a93ba33a8e64fcb9f710c89adb8f845585e226d9bd353c",
-      "normalizedSha256": "7189051e37fec83209be2b6653861a4804b08ebc83ed3ef8fa78ea0f85493b99"
+      "sha256": "c707ef32d9e9941bfa5ea56dea7fdd899f6baa5460a72b2e5cfa1cf374dba8b1",
+      "normalizedSha256": "b1acae098a916c30847a183192699a99450cec30ac18b1a24947e88ee66a1023"
     },
     {
       "path": "src/share/firestore-share-categories.rules.fragment",
@@ -1196,8 +1196,8 @@
     },
     {
       "path": "src/ui/AppSummaryHeader.tsx",
-      "sha256": "aacb8af0e4adafde222453dbf037bdd4c86d12ebaecde10acd634964b3bbf515",
-      "normalizedSha256": "aacb8af0e4adafde222453dbf037bdd4c86d12ebaecde10acd634964b3bbf515"
+      "sha256": "78fd8a78a6440f064be2f650b5a9b561faa9554b502993486f21408326e30cc1",
+      "normalizedSha256": "78fd8a78a6440f064be2f650b5a9b561faa9554b502993486f21408326e30cc1"
     },
     {
       "path": "src/ui/AssistantMessage.tsx",
@@ -1256,8 +1256,8 @@
     },
     {
       "path": "src/ui/responsiveLayout.css",
-      "sha256": "b8eb9d1bd02799ca0144e8ded323cbde16152d810370ed167ac280ba432ad709",
-      "normalizedSha256": "b8eb9d1bd02799ca0144e8ded323cbde16152d810370ed167ac280ba432ad709"
+      "sha256": "7ca05e4f7222e3eff4a79e141bec4bc8f2d882e9984babac8cb9a23e8630533b",
+      "normalizedSha256": "7ca05e4f7222e3eff4a79e141bec4bc8f2d882e9984babac8cb9a23e8630533b"
     },
     {
       "path": "src/ui/SettingsControls.tsx",
@@ -21616,13 +21616,13 @@
     },
     {
       "path": "ios/App/App/Info.plist",
-      "sha256": "787ee24b0a2fac5c76efd37f1eb2058c0e402a377c87fcd78e2e36fd85f466f7",
-      "normalizedSha256": "831b74fb470752df4c1fe7d38d451edd9f2bca0c9f1778a8b41bc0afca35036a"
+      "sha256": "9b45461b57322b32a59c283213e6d9fd04e5d9f7cccfde9d4139112307a35cea",
+      "normalizedSha256": "bccfa6909e433e73935569308e2ae22e708cc47705bf9ac1b5ad54e1ae080c17"
     },
     {
       "path": "ios/App/App.xcodeproj/project.pbxproj",
-      "sha256": "0061b69d08a45d7f25cf2f05b0af6fbd63367dbdb1d0ab1411e18913beff1d74",
-      "normalizedSha256": "b6dc154f3ac01c756e2872aaad8401161f86704484e08c33cd863b10fea10ab1"
+      "sha256": "dcefe8bc7de87e66a67ff02d6ce7004f660553fdcaeacd3ad3f2aebe963faa5d",
+      "normalizedSha256": "0f5fb903b062ad5fed6104ae24f254cbcc4402fa32defb2f7f494bbae51f767c"
     },
     {
       "path": "ios/App/CapApp-SPM/.gitignore",
@@ -21651,8 +21651,8 @@
     },
     {
       "path": "ios/App/FainanceWidgets/Info.plist",
-      "sha256": "8c410fe95e34e9fa0cf5e5f6e26e1ccb9d02fb374913929d91e870e503316352",
-      "normalizedSha256": "568a905bc7e10e25d67f7ce85cb038f5eecd92b7ff336a18b6879c911f0a106a"
+      "sha256": "4b9cbb686351ab7eb43eb94520631b08583bc697bb45fd5d25de623e11ba42ff",
+      "normalizedSha256": "1e2c31d761b6093900d14f6f34a4ce6d9366e517ae64d41d2c7a8367f417fb46"
     },
     {
       "path": "ios/App/FainanceWidgets/CanonicalIcons.xcassets/Contents.json",
@@ -21816,8 +21816,8 @@
     },
     {
       "path": "codemagic.yaml",
-      "sha256": "8e96653844688ce8fe3a7b9985829dd3227020f307f6701e4bf4187f3f5aa920",
-      "normalizedSha256": "fac74781b74664b6071300a233823ef57d7031f909c53745b0f5a9b3b11c1556"
+      "sha256": "05bf38e6ae05fb379c0d894a2fb767a5770c9af8e2b9eb0bfa736e4e962ed567",
+      "normalizedSha256": "b7c19504359a9f6b1c9e6566572ead3688d0dddbf8f9de3f61480e9ba054f7d4"
     },
     {
       "path": "tools/verify-testflight-source.mjs",
@@ -21826,8 +21826,8 @@
     },
     {
       "path": "tools/verify-testflight-ipa.py",
-      "sha256": "d85e774838bdbae8f2b2827a604386e3d609c82c3b7b58b4203a4a405c6d25df",
-      "normalizedSha256": "7c2c17147b0ad0212d36f7ea8034e654c0b9061086e2a60078ccba60e11203db"
+      "sha256": "bf1ac47e6adc4890916e7b2a93a574e68d2a8477ba5973ae5b511ee103a224b8",
+      "normalizedSha256": "89d51a676de79233db29cf9beb4594782641f956f150e7c4c31ac115e6e5e12d"
     },
     {
       "path": "tools/CHECK_FAINANCE_ICON_PARITY.cjs",
@@ -21933,6 +21933,16 @@
       "path": "tests/languageCoverage.test.mjs",
       "sha256": "fa6c8e6d1692ebac2d60ed357bc24c66acaa3e56eb330711f7ae5caccb6eaa5c",
       "normalizedSha256": "3c9972d061257b6c665d4ffd79da9918aa21f0d5980df17b8f15c2c5d64d3808"
+    },
+    {
+      "path": "tests/shareMonthlyPatch.test.cjs",
+      "sha256": "3add18add85a11279b978d5ab4340d3e5106474e3f1f0e1a5aaa1087a450e100",
+      "normalizedSha256": "3add18add85a11279b978d5ab4340d3e5106474e3f1f0e1a5aaa1087a450e100"
+    },
+    {
+      "path": "tests/summaryShareLanguage.test.cjs",
+      "sha256": "ec9605ac9e87c3a1996fc57330a1bd78e6ba78cace1d0af76aac13e95a2555a3",
+      "normalizedSha256": "bae0578c1bc5f9e2a15c24eca5d1f3a224bf5f4c7bd1fac56fc1202881eeeecd"
     }
   ]
 }

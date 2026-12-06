@@ -46,7 +46,7 @@ function pack(fields: Record<string,any>){
 }
 
 // Versioned Firestore REST commit keeps the activity and the private method atomic.
-export async function commitNativeShareActivity({projectId,activityId,uid,token,apply,privateMethod,firebaseProjectId=TEST_PROJECT}){
+export async function commitNativeShareActivity({projectId,activityId,uid,token,apply,privateMethod,confirmCreation=undefined,firebaseProjectId=TEST_PROJECT}){
  projectEnvironment(firebaseProjectId);
  const database = 'projects/'+firebaseProjectId+'/databases/(default)/documents';
  const path = 'shareProjects/'+encodeURIComponent(projectId);
@@ -62,12 +62,14 @@ export async function commitNativeShareActivity({projectId,activityId,uid,token,
   let document = cached;
   if (!document) {
    const readStart = performance.now();
-   const read=await CapacitorHttp.get({...options,url:url+'/'+path});
+   const read=await CapacitorHttp.get({...options,url:url+'/'+path})
+    .catch(()=>{throw nativeShareFailure('SHARE_PROJECT_READ_UNCONFIRMED',true);});
    readMs += Math.round(performance.now()-readStart);
-   if(read.status!==200||!read.data?.updateTime)throw Error('SHARE_PROJECT_READ_FAILED');
+   if(read.status!==200||!read.data?.updateTime)throw nativeShareFailure('SHARE_PROJECT_READ_FAILED',read.status===429||read.status>=500);
    document = read.data;
   }
   const remote={...unpack(document.fields),id:projectId};
+  if (!cached && confirmCreation?.(remote)) return remote;
   let patch;
   try { patch=apply(remote); }
   catch (error) {
@@ -83,11 +85,15 @@ export async function commitNativeShareActivity({projectId,activityId,uid,token,
   const writes:any[]=[{update:{name:document.name,fields},updateMask:{fieldPaths:Object.keys(patch)},currentDocument:{updateTime:document.updateTime}}];
   if(privateMethod)writes.push({update:{name:database+'/users/'+uid+'/shareCashMethods/'+privateMethod.key,fields:pack(privateMethod.data)}});
   const commitStart=performance.now();
-  const result=await CapacitorHttp.post({...options,url:url+':commit',data:{writes}});
+  // Invalidate before the request. A timeout must force a server read.
+  recentWrites.delete(key);
+  const result=await CapacitorHttp.post({...options,url:url+':commit',data:{writes}})
+   .catch(()=>{throw nativeShareFailure('SHARE_PROJECT_COMMIT_UNCONFIRMED',true);});
   commitMs += Math.round(performance.now()-commitStart);
   recentWrites.delete(key);
   if(result.status===200){
    const updateTime=result.data?.writeResults?.[0]?.updateTime;
+   if(confirmCreation && !updateTime)throw nativeShareFailure('SHARE_PROJECT_COMMIT_UNCONFIRMED',true);
    if(updateTime){
     if(recentWrites.size>=16)recentWrites.delete(recentWrites.keys().next().value);
     recentWrites.set(key,{name:document.name,updateTime,fields:{...document.fields,...fields}});
@@ -95,9 +101,9 @@ export async function commitNativeShareActivity({projectId,activityId,uid,token,
    recordShareTiming(start,readMs,commitMs);
    return {...remote,...patch};
   }
-  if(!['ABORTED','FAILED_PRECONDITION'].includes(result.data?.error?.status))throw Error('SHARE_PROJECT_COMMIT_FAILED');
+  if(!['ABORTED','FAILED_PRECONDITION'].includes(result.data?.error?.status))throw nativeShareFailure('SHARE_PROJECT_COMMIT_FAILED',result.status===429||result.status>=500);
  }
- throw Error('SHARE_PROJECT_CHANGED');
+ throw nativeShareFailure('SHARE_PROJECT_CHANGED',true);
 }
 
 type NativeShareProjectContext = {

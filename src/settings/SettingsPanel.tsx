@@ -481,6 +481,8 @@ export function SettingsPanel() {
     setShoppingProductSort,
     setShoppingUnits,
     setShowAppSummaryHeader,
+    setShowSummaryDecimals,
+    showSummaryDecimals,
     setShowDebtCreditsInExpenses,
     setShowDebtCreditsInPatrimonio,
     setShowSecInBudget,
@@ -6488,12 +6490,6 @@ export function SettingsPanel() {
                       onClick={function () {
                         var nextLang = pendingLang;
                         setLang(nextLang);
-                        try {
-                          localStorage.setItem(
-                            "pref_lang_v2",
-                            JSON.stringify(nextLang)
-                          );
-                        } catch (e) {}
                         setToast({
                           text: translateFainanceText(
                             "Lingua aggiornata",
@@ -10495,6 +10491,43 @@ export function SettingsPanel() {
                 }}
               />
             </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 14,
+                marginTop: 8,
+                background: dark ? "#252535" : "#f9f9f9",
+                border: "1px solid " + borderC,
+                borderRadius: 12,
+                padding: "12px 14px",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: textC }}>
+                  {L("Mostra decimali")}
+                </div>
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: subC,
+                    marginTop: 3,
+                    lineHeight: 1.35,
+                  }}
+                >
+                  {L("Mostra due cifre decimali negli importi della barra superiore.")}
+                </div>
+              </div>
+              <Toggle
+                label=""
+                checked={!!showSummaryDecimals}
+                onChange={function () {
+                  setShowSummaryDecimals(!showSummaryDecimals);
+                  setToast(L("Impostazioni aggiornate"));
+                }}
+              />
+            </div>
           </div>
           <div
             style={{
@@ -11624,6 +11657,7 @@ export function SettingsPanel() {
       homeBalanceView,
       homeWorklets,
       showAppSummaryHeader,
+      showSummaryDecimals,
       mobileNavOrder,
       mobileNavIconCount,
       mobileMenuOrder,
@@ -11976,6 +12010,7 @@ export function SettingsPanel() {
     if (Array.isArray(d.homeWorklets)) setHomeWorklets(d.homeWorklets);
     if (d.showAppSummaryHeader !== undefined)
       setShowAppSummaryHeader(!!d.showAppSummaryHeader);
+    if (typeof d.showSummaryDecimals === "boolean") setShowSummaryDecimals(d.showSummaryDecimals);
     if (Array.isArray(d.mobileNavOrder)) setMobileNavOrder(d.mobileNavOrder);
     if (d.mobileNavIconCount !== undefined)
       setMobileNavIconCount(Number(d.mobileNavIconCount || 5));

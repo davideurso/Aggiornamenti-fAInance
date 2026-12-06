@@ -5170,6 +5170,12 @@ export function HomePanel() {
       ].indexOf(String(type || "")) >= 0
     );
   }
+  function desktopChartPair(index) {
+    if (isMobile || homeEditMode || index < 0) return undefined;
+    const a = activeWorklets[index], b = activeWorklets[index + 1];
+    return a?.type === "distribution_expenses" && b?.type === "income_vs_expense" &&
+      a.size === "1x" && b.size === "1x";
+  }
   function workletCard(w, index, available) {
     var layout=available?null:workletLayoutFor(w);
     if(layout?.measuring)w={...w,size:layout.measurementSize};
@@ -5317,6 +5323,7 @@ export function HomePanel() {
         ref={layout?.ref}
         data-home-worklet-measuring={layout?.measuring || undefined}
         data-home-worklet-index={available ? undefined : index}
+        data-home-chart={available ? undefined : desktopChartPair(index) ? "left" : desktopChartPair(index - 1) ? "right" : undefined}
         draggable={false}
         onPointerDown={function (e) {
           startPointerDrag(e, payload);
@@ -6476,6 +6483,7 @@ export function HomePanel() {
           gridTemplateColumns: "repeat(4,minmax(0,1fr))",
           gridAutoRows: "auto",
           gridAutoFlow: "row",
+          containerType: "inline-size",
           gap: 14,
         }}
       >

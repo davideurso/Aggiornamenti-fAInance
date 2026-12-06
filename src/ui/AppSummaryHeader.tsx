@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { PremiumProfileIcon } from './release215';
 import './summaryLayer.css';
 
@@ -61,10 +61,28 @@ export function AppViewport() {
 }
 
 export function AppSummaryHeader({ values, actionsRef, background, border, subtle }: any) {
-  return <header data-app-summary="true" className="fainance-summary-bar" style={{ background, borderBottom: '1px solid ' + border }}>
+  const header = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const root = header.current;
+    if (!root) return;
+    const amounts = Array.from(root.querySelectorAll<HTMLElement>('[data-summary-amount]'));
+    function fit() {
+      // Use the same size for all three totals, including large negative balances.
+      for (const el of amounts) el.style.removeProperty('--summary-amount-size');
+      const scale = Math.min(1, ...amounts.map(el => el.clientWidth / Math.max(1, el.scrollWidth)));
+      if (scale > 0 && scale < 1) for (const el of amounts)
+        el.style.setProperty('--summary-amount-size', Math.floor(parseFloat(getComputedStyle(el).fontSize) * scale * 10) / 10 + 'px');
+    }
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fit);
+    for (const el of amounts) observer.observe(el);
+    return () => observer.disconnect();
+  }, [values]);
+  return <header ref={header} data-app-summary="true" className="fainance-summary-bar" style={{ background, borderBottom: '1px solid ' + border }}>
     {values.map(([label, value, color]: any) => <div key={label} data-summary-value="true" style={{ minWidth: 0, textAlign: 'center' }}>
       <div style={{ fontSize: 11, color: subtle, whiteSpace: 'nowrap' }}>{label}</div>
-      <div style={{ fontSize: 'clamp(14px,4.5vw,19px)', fontWeight: 600, color, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{value}</div>
+      <div data-summary-amount="true" style={{ fontSize: 'var(--summary-amount-size,clamp(14px,4.5vw,19px))', fontWeight: 600, color, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{value}</div>
     </div>)}
     <div ref={actionsRef} data-summary-slot="true" style={{ display: 'flex', alignItems: 'center', minWidth: 73 }} />
   </header>;

@@ -111,3 +111,10 @@ html {
     font-size: 13px !important;
   }
 }
+
+/* Keep saved sizes and ordering. Pair only the adjacent standard charts. */
+@container (min-width: 840px) {
+  [data-home-chart="left"] { grid-column: 1 / 3 !important; }
+  [data-home-chart="right"] { grid-column: 3 / 5 !important; }
+  [data-home-chart]:not([data-home-worklet-measuring]) { height: auto !important; }
+}

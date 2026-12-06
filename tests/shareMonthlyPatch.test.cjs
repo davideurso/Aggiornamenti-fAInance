@@ -37,5 +37,5 @@ for (const count of [1,2,3,7]) {
 }
 const tiny=split('percent','0.01',{a:'50',b:'50'});assert.equal(Math.round((tiny.shares.a+tiny.shares.b)*100),1);
 assert.match(home,/monthlyized_expenses: \{ range: 12, showDecimals: false \}/);
-assert.match(home,/type === "monthlyized_expenses" &&/);
+assert.match(home,/\["monthlyized_expenses","planned_saving"\]\.includes\(type\) && \(\s*<HomeWorkletField[^>]+label="Visualizza decimali">[\s\S]*?updateDraftParams\(\{ showDecimals: v === "yes" \}\)/);
 console.log('[OK] Defaults Importi/Percentuali per 1,2,3,7 partecipanti; residuo in centesimi; deselezione; opzione decimali.');

@@ -734,7 +734,14 @@ export function SharePanel() {
   function canCreateShareExpense() {
     return !!selected && !selectedShareArchived;
   }
+  const expenseAttempt = useRef<{id:number; createdAt:string; fingerprint:string} | null>(null);
+  const [expenseSaving, setExpenseSaving] = useState(false);
+  function keepExpenseFocus(event) {
+    // Do not dismiss the keyboard and move Save between pointerdown and click.
+    if (event.isPrimary && event.button === 0 && document.activeElement?.matches("input, textarea")) event.preventDefault();
+  }
   function resetShareExpenseForm() {
+    expenseAttempt.current = null;
     setShareParticipantsTouched(false);
     setSplitMode("equal");
     try {
@@ -3087,11 +3094,7 @@ export function SharePanel() {
     finally { shareMutationInFlight.current = false; }
   }
   function addSharedActivity() {
-    if (!cashMethodValid(expenseCashDirection, shareCashMethod)) return;
-    try {
-      localStorage.removeItem("fainance_share_receipt_draft_v2");
-      localStorage.removeItem("fainance_share_receipt_flow_v2");
-    } catch (e) {}
+    if (shareMutationInFlight.current || expenseSaving || !cashMethodValid(expenseCashDirection, shareCashMethod)) return;
     if (!selected) return;
     if (!shareEditingActivityId && selectedShareArchived) {
       notifyArchivedShareProject();
@@ -3163,6 +3166,14 @@ export function SharePanel() {
         ? activityUpdatedAt
         : previous.mundelyShareEditedAt || null,
     };
+    if (!shareEditingActivityId) {
+      const fingerprint = JSON.stringify([selected.id, currentShareMemberId, shareCashMethod,
+        {...activity, id: null, createdAt: null, updatedAt: null, time: null}]);
+      if (expenseAttempt.current?.fingerprint === fingerprint) {
+        activity.id = activityId = expenseAttempt.current.id;
+        activity.createdAt = expenseAttempt.current.createdAt;
+      } else expenseAttempt.current = {id: activityId, createdAt: activity.createdAt, fingerprint};
+    }
     async function saveShareActivity() {
       const write = () => updateShareProject(selected.id, function (p) {
         if (shareEditingActivityId) {
@@ -3177,7 +3188,10 @@ export function SharePanel() {
         }
         return { ...p, activities: [activity].concat(p.activities || []) };
       }, cashMethodWrite(activityId, expenseCashDirection, shareCashMethod), String(activityId), !shareEditingActivityId);
-      if (!await persistShareActivityEdit(write)) return;
+      setExpenseSaving(true);
+      try {
+        if (!await persistShareActivityEdit(write)) return;
+      } finally { setExpenseSaving(false); }
       if (!shareEditingActivityId) consumePlanFeature("shareDailyExpenses", 1);
       if (sharePendingReceipt) {
         var stored = {
@@ -6077,7 +6091,7 @@ export function SharePanel() {
                             <Btn onClick={function () { requestShareReceiptUpload("expense"); }} bg={secondaryButtonColor} disabled={!shareReceiptAllowed()} style={{ padding: "11px 12px", fontWeight: 900, opacity: shareReceiptAllowed() ? 1 : .65 }}>
                               🧾 {L(sharePendingReceipt ? "Ricevuta caricata" : "Carica ricevuta")}
                             </Btn>
-                            <Btn onClick={addSharedActivity} bg={shareExpenseFormValid && expenseCashMethodValid ? confirmButtonColor : "#A8A8A8"} disabled={!shareExpenseFormValid || !expenseCashMethodValid} style={{ padding: "11px 12px", fontWeight: 900 }}>
+                            <Btn onPointerDown={keepExpenseFocus} onClick={addSharedActivity} bg={shareExpenseFormValid && expenseCashMethodValid ? confirmButtonColor : "#A8A8A8"} disabled={expenseSaving || !shareExpenseFormValid || !expenseCashMethodValid} style={{ padding: "11px 12px", fontWeight: 900 }}>
                               {L(shareEditingActivityId ? "Aggiorna spesa" : "Salva spesa")}
                             </Btn>
                           </div>
@@ -6315,8 +6329,8 @@ export function SharePanel() {
                               {L("Annulla")}
                             </Btn>
                             <Btn
-                              onClick={addSharedActivity}
-                              disabled={!shareExpenseFormValid || !expenseCashMethodValid}
+                              onPointerDown={keepExpenseFocus} onClick={addSharedActivity}
+                              disabled={expenseSaving || !shareExpenseFormValid || !expenseCashMethodValid}
                               bg={
                                 shareExpenseFormValid && expenseCashMethodValid
                                   ? confirmButtonColor

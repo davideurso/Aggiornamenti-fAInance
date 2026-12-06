@@ -127,6 +127,7 @@ import {
   clearFainanceLocalAccountData,
   fmtDate,
   fmtAmt,
+  smallDecimalNode,
   formatNumber,
   rateMonth,
   balancePeriodRangeForDate,
@@ -3119,7 +3120,50 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
     [userId]
   );
 
-  var [lang, setLang] = useStorage("pref_lang_v2", getDefaultLang());
+  // The global key is also read before sign-in. Keep the explicit choice and
+  // its revision together per account, outside generic preference restores.
+  function accountLanguage() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(userKey("language_choice_v1")) || "null");
+      if (saved && LANGUAGES.some(l => l.code === saved.lang) &&
+          Number.isSafeInteger(saved.langUpdatedAt) && saved.langUpdatedAt > 0) return saved;
+    } catch {}
+    return null;
+  }
+  var [lang, setLangRaw] = useStorage("pref_lang_v2", accountLanguage()?.lang || getDefaultLang());
+  useLayoutEffect(() => {
+    const saved = accountLanguage();
+    if (saved) setLangRaw(saved.lang);
+  }, [userId, setLangRaw]);
+  function setLang(code, stamp = 0) {
+    if (!LANGUAGES.some(l => l.code === code)) return;
+    const previous = accountLanguage()?.langUpdatedAt || 0;
+    if (stamp && stamp <= previous) return;
+    const langUpdatedAt = stamp || Math.max(Date.now(), previous + 1);
+    if (userId) {
+      localStorage.setItem(userKey("language_choice_v1"), JSON.stringify({lang: code, langUpdatedAt}));
+      localStorage.setItem('fainance_chatgpt_language_applied_' + userId, String(langUpdatedAt));
+    }
+    setLangRaw(code);
+    if (userId && !stamp) markPendingAccountSync(true);
+  }
+  function languagePayload() {
+    return accountLanguage() || {lang: String(lang || getDefaultLang())};
+  }
+  function restoreLanguage(data, confirmed) {
+    const code = String(data.lang || "").split("-")[0];
+    const saved = accountLanguage();
+    const stamp = Number(data.langUpdatedAt || 0);
+    if (confirmed && Number.isSafeInteger(stamp) && stamp > (saved?.langUpdatedAt || 0)
+        && LANGUAGES.some(l => l.code === code)) {
+      setLang(code, stamp);
+    } else if (saved) {
+      setLangRaw(saved.lang);
+      if (confirmed && stamp < saved.langUpdatedAt) postHydrationSyncRequestedRef.current = true;
+    } else if (LANGUAGES.some(l => l.code === code)) {
+      setLangRaw(code);
+    }
+  }
   const pendingChatgptLanguageRef = useRef<any>(null);
   const legalProfileSyncKeyRef = useRef('');
   function flushPendingChatgptLanguage() {
@@ -3130,7 +3174,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
     const pending = pendingChatgptLanguage(chatgptAppEnvironment, chatgptFirebaseConfig.projectId, queued.preference, localStorage.getItem(appliedKey));
     pendingChatgptLanguageRef.current = null;
     if (!pending) return;
-    setLang(pending.language);
+    setLang(pending.language, pending.stamp);
     localStorage.setItem(appliedKey, String(pending.stamp));
     markPendingAccountSync();
   }
@@ -5546,6 +5590,13 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
     markHomePreferencesChange();
     return setShowAppSummaryHeaderRaw(value);
   }
+  var [showSummaryDecimals, setShowSummaryDecimalsRaw] = useStorage(
+    userKey("pref_summary_decimals_v1"), false
+  );
+  function setShowSummaryDecimals(value) {
+    markUserLocalChanges(["home_preferences"], true);
+    return setShowSummaryDecimalsRaw(!!value);
+  }
   var [mobileNavOrder, setMobileNavOrderRaw] = useStorage(
     userKey("pref_mobile_nav_order_v1"),
     DEFAULT_MOBILE_NAV_ORDER
@@ -7599,6 +7650,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
         DEFAULT_HOME_WORKLETS
       ),
       showAppSummaryHeader: !!showAppSummaryHeader,
+      showSummaryDecimals: !!showSummaryDecimals,
       mobileNavOrder: normalizeStringOrderValue(
         mobileNavOrder,
         DEFAULT_MOBILE_NAV_ORDER
@@ -8134,6 +8186,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
             "home_worklets_v1",
             DEFAULT_HOME_WORKLETS
           ),
+          showSummaryDecimals: readUserLocalJson("pref_summary_decimals_v1", false),
           showAppSummaryHeader: readUserLocalJson(
             "pref_show_app_summary_header_v1",
             true
@@ -8387,6 +8440,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
         normalizeHomeWorkletsValue(lh.homeWorklets, DEFAULT_HOME_WORKLETS)
       );
       setShowAppSummaryHeaderRaw(lh.showAppSummaryHeader !== false);
+      setShowSummaryDecimalsRaw(lh.showSummaryDecimals === true);
       setMobileNavOrderRaw(
         normalizeStringOrderValue(lh.mobileNavOrder, DEFAULT_MOBILE_NAV_ORDER)
       );
@@ -8742,6 +8796,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
                         ? d.appuntiNotes.length
                         : 0,
                     };
+              restoreLanguage(d, !snap.metadata.fromCache && !snap.metadata.hasPendingWrites);
               var pendingSync: any = pendingAccountSyncRef.current || {
                 revision: 0,
                 token: "",
@@ -8767,6 +8822,8 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
                     };
                     applyHomeField('home_worklets_v1', normalizeHomeWorkletsValue(remoteHome.homeWorklets, DEFAULT_HOME_WORKLETS), setHomeWorkletsRaw);
                     applyHomeField('pref_home_balance', remoteHome.homeBalanceView, setHomeBalanceViewRaw);
+                    if (typeof remoteHome.showSummaryDecimals === 'boolean')
+                      applyHomeField('pref_summary_decimals_v1', remoteHome.showSummaryDecimals, setShowSummaryDecimalsRaw);
                     applyHomeField('pref_show_app_summary_header_v1', remoteHome.showAppSummaryHeader, setShowAppSummaryHeaderRaw);
                     applyHomeField('pref_mobile_nav_order_v1', normalizeStringOrderValue(remoteHome.mobileNavOrder, DEFAULT_MOBILE_NAV_ORDER), setMobileNavOrderRaw);
                     applyHomeField('pref_mobile_nav_icon_count_v1', remoteHome.mobileNavIconCount, setMobileNavIconCountRaw);
@@ -10192,6 +10249,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
                   "home_worklets_v1",
                   localSnap.homePreferencesV2.homeWorklets
                 ),
+                showSummaryDecimals: readUserLocalJson("pref_summary_decimals_v1", localSnap.homePreferencesV2.showSummaryDecimals),
                 showAppSummaryHeader: readUserLocalJson(
                   "pref_show_app_summary_header_v1",
                   localSnap.homePreferencesV2.showAppSummaryHeader
@@ -10217,6 +10275,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
                 homeBalanceView: d.homeBalanceView,
                 homeWorklets: d.homeWorklets,
                 showAppSummaryHeader: d.showAppSummaryHeader,
+                showSummaryDecimals: typeof d.showSummaryDecimals === "boolean" ? d.showSummaryDecimals : latestLocalHome.showSummaryDecimals,
                 mobileNavOrder: d.mobileNavOrder,
                 mobileNavIconCount: d.mobileNavIconCount,
                 mobileMenuOrder: d.mobileMenuOrder,
@@ -10267,6 +10326,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
               setHomeBalanceViewRaw(mergedHome.homeBalanceView);
               setHomeWorkletsRaw(mergedHome.homeWorklets);
               setShowAppSummaryHeaderRaw(mergedHome.showAppSummaryHeader);
+              setShowSummaryDecimalsRaw(mergedHome.showSummaryDecimals === true);
               setMobileNavOrderRaw(mergedHome.mobileNavOrder);
               setMobileNavIconCountRaw(mergedHome.mobileNavIconCount);
               setMobileMenuOrderRaw(mergedHome.mobileMenuOrder);
@@ -10949,13 +11009,6 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
               }
 
               if (
-                d.lang &&
-                LANGUAGES.some(function (x) {
-                  return x.code === String(d.lang).split("-")[0];
-                })
-              )
-                setLang(String(d.lang).split("-")[0]);
-              if (
                 d.activeShoppingListId !== undefined &&
                 String(d.activeShoppingListId || "")
               )
@@ -11009,7 +11062,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
               var initialPayload: any = {
                 accountSyncSchemaVersion: 5,
                 userStateAuthorityV4: buildUserStateAuthorityV4(null),
-                lang: String(lang || getDefaultLang()),
+                ...languagePayload(),
                 activeShoppingListId: String(activeShoppingListId || "main"),
                 accountDeletedRecords: localSnap.accountDeletedRecords || {},
                 expenses: stampLocalSyncRecords(
@@ -11137,6 +11190,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
                 ),
                 showAppSummaryHeader:
                   initialHome.showAppSummaryHeader !== false,
+                showSummaryDecimals: initialHome.showSummaryDecimals === true,
                 mobileNavOrder: normalizeStringOrderValue(
                   initialHome.mobileNavOrder,
                   DEFAULT_MOBILE_NAV_ORDER
@@ -12076,7 +12130,7 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
       userStateAuthorityV2,
       userStateAuthorityV4,
       dataIntegrityV1,
-      lang: String(lang || getDefaultLang()),
+      ...languagePayload(),
       activeShoppingListId: String(activeShoppingListId || "main"),
       syncClientWriteToken: writeToken,
       accountDeletedRecords,
@@ -17325,8 +17379,8 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
     });
   }
 
-  var FAINANCE_CURRENT_VERSION = "2.2.4";
-  var FAINANCE_CURRENT_VERSION_CODE = 239;
+  var FAINANCE_CURRENT_VERSION = "2.2.5";
+  var FAINANCE_CURRENT_VERSION_CODE = 253;
   var FAINANCE_ANDROID_PACKAGE_ID = "it.fainanceapp.app";
   var FAINANCE_PLAY_STORE_MARKET_URL =
     "market://details?id=" + FAINANCE_ANDROID_PACKAGE_ID;
@@ -21192,7 +21246,10 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
   var fmt = function (n) {
     return fmtAmt(n, sym, lang);
   };
-  var fmtHeader = function (n) { return String(sym || "") + "\u00A0" + formatNumber(n, lang, { minimumFractionDigits: 0, maximumFractionDigits: 0 }); };
+  var fmtHeader = function (n) {
+    if (showSummaryDecimals) return smallDecimalNode(fmtAmt(n, sym, lang), lang);
+    return String(sym || "") + "\u00A0" + formatNumber(n, lang, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  };
   var now = new Date();
   var curMonthKey = accountingPeriod.keyForDate(accountingDate);
   var curYear = Number(curMonthKey.slice(0,4));
@@ -27217,18 +27274,45 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
       key: shareCashMovementKey(pid, activityId),
       data: {projectId:String(pid),activityId:String(activityId),methodId:cashMethod.methodId,direction:cashMethod.direction},
     } : null;
-    const committed = useNativeShareCommit(fbDb.app.options.projectId, true)
+    // A lost response can follow a successful atomic write. Recognise only
+    // this creation, never an unrelated activity with the same numeric ID.
+    const requested = create ? apply({activities: []}).activities[0] : null;
+    function alreadyCommitted(remote) {
+      return requested?.kind === "expense" && !!requested.createdAt &&
+        !(remote.deletedActivityIds || []).map(String).includes(String(activityId)) &&
+        (remote.activities || []).some(a => String(a.id) === String(activityId) &&
+          a.createdAt === requested.createdAt && a.kind === requested.kind &&
+          a.paidBy === requested.paidBy && a.amount === requested.amount && a.desc === requested.desc);
+    }
+    async function commitOnce() {
+      if (fbAuth.currentUser?.uid !== uid) throw Error("SHARE_SESSION_CHANGED");
+      return useNativeShareCommit(fbDb.app.options.projectId, true)
       ? await commitNativeShareActivity({firebaseProjectId:fbDb.app.options.projectId,projectId:String(pid),activityId:String(activityId),uid,
-          token:await fbAuth.currentUser.getIdToken(),apply:preparePatch,privateMethod})
+          token:await fbAuth.currentUser.getIdToken(),apply:preparePatch,privateMethod,
+          confirmCreation: requested?.kind === "expense" ? alreadyCommitted : undefined})
       : await runTransaction(fbDb, async tx => {
           const snapshot = await tx.get(ref);
           if (!snapshot.exists()) throw Error("SHARE_PROJECT_MISSING");
           const remote = { ...snapshot.data(), id: snapshot.id };
+          if (alreadyCommitted(remote)) return remote;
           const patch = preparePatch(remote);
           tx.update(ref, sanitizeShareCloudValue(patch));
           if (privateMethod) tx.set(doc(fbDb,"users",uid,"shareCashMethods",privateMethod.key),privateMethod.data);
           return { ...remote, ...patch };
         });
+    }
+    async function commitWithRetry() {
+      for (let attempt = 0; ; attempt++) {
+        try { return await commitOnce(); }
+        catch (error: any) {
+          const transient = error?.nativeShareRetryable ||
+            ["aborted", "unavailable", "deadline-exceeded", "auth/network-request-failed"].includes(error?.code);
+          if (requested?.kind !== "expense" || !transient || attempt >= 2) throw error;
+          await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
+        }
+      }
+    }
+    const committed = await commitWithRetry();
     if (fbAuth.currentUser?.uid !== uid) return;
     applyCommittedShareProject(uid, pid, committed);
     if (cashMethod) {
@@ -28533,6 +28617,8 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
     setHomeWorklets,
     showAppSummaryHeader,
     setShowAppSummaryHeader,
+    showSummaryDecimals,
+    setShowSummaryDecimals,
     firstDayOfWeek,
     setFirstDayOfWeek: userSynchronizedSetting(setFirstDayOfWeek, "pref_first_day_week", "display_preferences_v2"),
     mobileNavOrder,
@@ -29367,7 +29453,9 @@ function App({ currentUser, onLogout, fbUser, onProfileUpdate }) {
                       position: "relative",
                     }}
                   >
-                    <span style={{ fontSize: 18 }}>{item.icon}</span>
+                    <span style={{ fontSize: 18, width: 18, height: 20, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>
+                      {item.id === "consulenteAI" ? <AIGrilloIcon size={24} /> : item.icon}
+                    </span>
                     {item.label}
                     {item.badge > 0 && (
                       <span
