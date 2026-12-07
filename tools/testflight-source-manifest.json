@@ -1,8 +1,8 @@
 {
   "version": "2.2.5",
-  "build": 278,
-  "acceptedAndroid": 2026120601,
-  "candidateAndroid": 2026120601,
+  "build": 279,
+  "acceptedAndroid": 2026120701,
+  "candidateAndroid": 2026120701,
   "files": [
     {
       "path": "src/app.tsx",
@@ -21551,8 +21551,8 @@
     },
     {
       "path": "ios/App/App/AppDelegate.swift",
-      "sha256": "a0cbff8c272c375bbeddb6bc8d97b6ad494bbb3b8e84b2c783f813b5b3e8376d",
-      "normalizedSha256": "83b71c5aefcfd031346c7c383444e41b129bbeb349d2ed9789bf2fdfe51195e3"
+      "sha256": "bb4ec9b259062554a3cfced442e5d42b22da41004c298f03860620b3a26fdd15",
+      "normalizedSha256": "066a8a86821f1504859c7fbfe6701a665f66513d835fac4d9b11260b7d36252e"
     },
     {
       "path": "ios/App/App/capacitor.config.json",
@@ -21616,13 +21616,13 @@
     },
     {
       "path": "ios/App/App/Info.plist",
-      "sha256": "9b45461b57322b32a59c283213e6d9fd04e5d9f7cccfde9d4139112307a35cea",
-      "normalizedSha256": "bccfa6909e433e73935569308e2ae22e708cc47705bf9ac1b5ad54e1ae080c17"
+      "sha256": "adf369e51a92b2e5e75b1d45740e9080c07b228a8c578b23d3925733da1f507b",
+      "normalizedSha256": "adf369e51a92b2e5e75b1d45740e9080c07b228a8c578b23d3925733da1f507b"
     },
     {
       "path": "ios/App/App.xcodeproj/project.pbxproj",
-      "sha256": "c2f4d3cd817765a0255e3ab1093f4f17252f98e5713b2646e9c31973994ce82e",
-      "normalizedSha256": "caad9fd2ad86d90331f4cdf60cdadcb0a8d9f5d8ef69567238a585f35b19a68e"
+      "sha256": "f5267c52a0ac7ba2a97bfce17cd5a39e0fbd0e4606c902f83ceb3f3faa422b86",
+      "normalizedSha256": "01f6b89afbf22f7f64596cf2f037b83f92c62eae3a8792729489d10175be0aba"
     },
     {
       "path": "ios/App/CapApp-SPM/.gitignore",
@@ -21651,8 +21651,8 @@
     },
     {
       "path": "ios/App/FainanceWidgets/Info.plist",
-      "sha256": "4b9cbb686351ab7eb43eb94520631b08583bc697bb45fd5d25de623e11ba42ff",
-      "normalizedSha256": "1e2c31d761b6093900d14f6f34a4ce6d9366e517ae64d41d2c7a8367f417fb46"
+      "sha256": "a82983f0d2f7c59bd35f3d2303707489d5bb08cf6d9a090b7b9a2ae5dae9a206",
+      "normalizedSha256": "ebed9f864884b850a14e86ce579786e11515bad7d4390ee6e59dd31117b49367"
     },
     {
       "path": "ios/App/FainanceWidgets/CanonicalIcons.xcassets/Contents.json",
@@ -21816,8 +21816,8 @@
     },
     {
       "path": "codemagic.yaml",
-      "sha256": "05bf38e6ae05fb379c0d894a2fb767a5770c9af8e2b9eb0bfa736e4e962ed567",
-      "normalizedSha256": "b7c19504359a9f6b1c9e6566572ead3688d0dddbf8f9de3f61480e9ba054f7d4"
+      "sha256": "5d4ce840ef7336e5c75ff233d7dc21568f419be88968de4a400780c233ef0eb0",
+      "normalizedSha256": "b4ce960f1552d399d14e1befdd21146a32bd4639a021ddc4665e0cd1e4067a04"
     },
     {
       "path": "tools/verify-testflight-source.mjs",
@@ -21826,8 +21826,8 @@
     },
     {
       "path": "tools/verify-testflight-ipa.py",
-      "sha256": "bf1ac47e6adc4890916e7b2a93a574e68d2a8477ba5973ae5b511ee103a224b8",
-      "normalizedSha256": "89d51a676de79233db29cf9beb4594782641f956f150e7c4c31ac115e6e5e12d"
+      "sha256": "42843f474bd369ba04f9948bd06196d2d37f796278170041b1e74757ac208f23",
+      "normalizedSha256": "b051260120250e732f52ad63a54eee4c3d3f70acc07537f68b5392d316e7e6c4"
     },
     {
       "path": "tools/CHECK_FAINANCE_ICON_PARITY.cjs",
@@ -21943,6 +21943,16 @@
       "path": "tests/summaryShareLanguage.test.cjs",
       "sha256": "ec9605ac9e87c3a1996fc57330a1bd78e6ba78cace1d0af76aac13e95a2555a3",
       "normalizedSha256": "bae0578c1bc5f9e2a15c24eca5d1f3a224bf5f4c7bd1fac56fc1202881eeeecd"
+    },
+    {
+      "path": "tools/verify-ios-launch.py",
+      "sha256": "7c426d787ee2271b853249db5ce7d146ff6c369a402807506a8037edd641f240",
+      "normalizedSha256": "7c426d787ee2271b853249db5ce7d146ff6c369a402807506a8037edd641f240"
+    },
+    {
+      "path": "tools/ios-launch-smoke.py",
+      "sha256": "5d30507dad7b8684db6f8f78c8c969f96c225222fb02d7a5aac36323f127a37c",
+      "normalizedSha256": "d8d6d86fc4b3117b57adc7e6aac5c7c4dca2dae50954e4209b19392d7f427324"
     }
   ]
 }

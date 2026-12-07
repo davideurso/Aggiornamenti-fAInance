@@ -21,7 +21,7 @@ workflows:
 
       vars:
         FAINANCE_IOS_VERSION: "2.2.5"
-        IOS_BUILD_NUMBER: "278"
+        IOS_BUILD_NUMBER: "279"
         BUNDLE_ID: "it.fainanceapp.app"
         WIDGET_BUNDLE_ID: "it.fainanceapp.app.widgets"
         APPLE_TEAM_ID: "SSV4P8694F"
@@ -77,7 +77,7 @@ workflows:
         script: |
           cd ios/App
 
-          export IOS_BUILD_NUMBER="278"
+          export IOS_BUILD_NUMBER="279"
           case "$IOS_BUILD_NUMBER" in
             *[!0-9]*|"") IOS_BUILD_NUMBER="1" ;;
           esac
@@ -121,6 +121,12 @@ workflows:
           cat App/Info.plist
 
           cd ../..
+
+      - name: Launch on iOS 27 simulators
+        script: |
+          set -e
+          python3 tools/verify-ios-launch.py
+          python3 tools/ios-launch-smoke.py
 
       - name: Fetch iOS signing files
         script: |
@@ -303,11 +309,15 @@ workflows:
 
       - name: Verify signed IPA before upload
         script: |
+          set -e
           python3 tools/verify-testflight-ipa.py build/ios/ipa/*.ipa
+          python3 tools/verify-ios-launch.py build/ios/ipa/*.ipa
 
     artifacts:
       - build/ios/ipa/*.ipa
       - testflight-verification.json
+      - ios-launch-smoke.json
+      - ios-launch-*.png
       - /tmp/xcodebuild_logs/*.log
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
 
