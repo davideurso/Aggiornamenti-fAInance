@@ -21951,8 +21951,8 @@
     },
     {
       "path": "tools/ios-launch-smoke.py",
-      "sha256": "5d30507dad7b8684db6f8f78c8c969f96c225222fb02d7a5aac36323f127a37c",
-      "normalizedSha256": "d8d6d86fc4b3117b57adc7e6aac5c7c4dca2dae50954e4209b19392d7f427324"
+      "sha256": "fa44fdb93fa6ae920190ba1743608cee314487aec386af4ad1c488447ca368fa",
+      "normalizedSha256": "fa44fdb93fa6ae920190ba1743608cee314487aec386af4ad1c488447ca368fa"
     }
   ]
 }

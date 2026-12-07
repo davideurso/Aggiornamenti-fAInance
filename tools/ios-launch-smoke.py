@@ -41,6 +41,13 @@ def smoke(app, family, runtime, model):
         sim("delete", identifier, check=False)
 
 
+def runtime_version(identifier):
+    # Xcode can append device-specific suffixes after the runtime version.
+    component = identifier.split(".iOS-")[1]
+    parts = re.match(r"^\d+(?:-\d+)*", component).group()
+    return tuple(map(int, parts.split("-"))), parts == component
+
+
 def main():
     devices = json.loads(sim("list", "devices", "available", "-j"))["devices"]
     targets = []
@@ -49,7 +56,7 @@ def main():
                       if ".iOS-27-" in runtime for model in models if model["name"].startswith(family)]
         if not candidates:
             raise RuntimeError(f"Missing iOS 27 simulator for {family}")
-        runtime, model = max(candidates, key=lambda x: tuple(map(int, x[0].split(".iOS-")[1].split("-"))))
+        runtime, model = max(candidates, key=lambda x: runtime_version(x[0]))
         targets.append((family, runtime, model))
 
     with tempfile.TemporaryDirectory(prefix="fainance-sim-") as folder:
